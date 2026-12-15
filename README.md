@@ -29,6 +29,21 @@ The lab reports what was tested. It never certifies a material or design as safe
 
 Both speak MCP Streamable HTTP (stateless JSON). Example: `claude mcp add --transport http fire-lab https://<host>/api/mcp`
 
+## Swarm Protocol
+
+The lab also speaks [Swarm Protocol](https://github.com/hiveflowai/swarm-protocol): agents and the voice use it the way a person does, through one tool pipeline, and can move the visitor's open screen with permissions the visitor controls.
+
+| Path | What |
+|---|---|
+| `/.well-known/swarm-app.json` | Manifest (public) |
+| `/mcp` | MCP with every tool (research, resources, orchestrator, `screen_*`, `ui_*`); needs a token |
+| `/api/tools/<name>`, `/api/openapi.json` | The same tools as REST |
+| `/swarm/*` | Screen channel, approvals, permissions, audit log, voice, app skill, tokens |
+
+The lab has no accounts: each browser gets an anonymous visitor cookie. To connect an agent, open **Connections → Swarm Protocol → Make a token** and use the command shown there. Levels: reads are `free`; tools that call the language model (`consult_swarm`, `ask_lab`, `ask_chart`, `screen_chart`, `screen_brief`) and the screen setters are `write` (allowed, logged); an outside agent moving the screen asks once on the page. The app skill is in `skills/app-kukulcan-fire-lab` (run `npm run swarm:skill-bundle` after editing it). Tests: `SWARM_TEST_URL=http://localhost:3000 npm run test:swarm` against a running copy. Conformance report: [conformance.md](conformance.md).
+
+Set `SWARM_SECRET` (16+ characters) wherever more than one instance runs. Permissions, approvals, the screen channel and the audit log live in server memory: on serverless hosting a screen and a call can land on different instances, and the log resets with each instance.
+
 ## Run
 
 ```bash

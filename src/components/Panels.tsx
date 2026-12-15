@@ -435,6 +435,50 @@ export function BriefPanel({ brief, loading, onRun, hasDesign }: { brief: Brief 
 
 const noop = () => () => {};
 
+/** Swarm Protocol: a token so an agent can use the lab for this visitor and move this screen. */
+function SwarmConnect({ origin }: { origin: string }) {
+  const t = useT();
+  const [approver, setApprover] = useState(false);
+  const [made, setMade] = useState<{ token: string; approver: boolean; expiresAt: string } | null>(null);
+  const [error, setError] = useState("");
+  const make = async () => {
+    setError("");
+    try {
+      const r = await fetch("/swarm/tokens", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", "x-swarm": "1" },
+        body: JSON.stringify({ name: approver ? "hub" : "claude", approver }),
+      });
+      const b = await r.json();
+      if (!r.ok) throw new Error(b.error || `HTTP ${r.status}`);
+      setMade(b);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <div className="mt-5 border-t border-line pt-3" data-swarm-never>
+      <div className="label">{t("Swarm Protocol: let an agent use the lab with you")}</div>
+      <p className="mt-1 text-dim">{t("One server for every tool, plus control of this screen. An agent asks here before it moves your screen; you can allow once, always, or deny.")}</p>
+      <code className="mono mt-2 block break-all border border-line px-3 py-2 text-[12px] text-accent">{origin}/mcp</code>
+      <label className="mt-2 flex items-center gap-2 text-[12.5px]">
+        <input type="checkbox" checked={approver} onChange={(e) => setApprover(e.target.checked)} />
+        {t("This token may approve permissions (a hub you trust)")}
+      </label>
+      <button type="button" className="btn mt-2" onClick={make}>{t("Make a token")}</button>
+      {error && <p className="mt-2 text-danger">{error}</p>}
+      {made && (
+        <div className="mt-2 space-y-1">
+          <div className="label">{t("Add to Claude Code")}</div>
+          <code className="mono block break-all border border-line px-3 py-2 text-[12px]">claude mcp add --transport http fire-lab-swarm {origin}/mcp --header &quot;Authorization: Bearer {made.token}&quot;</code>
+          <p className="text-dim">{t("The token acts for this browser only and expires on {date}. Keep it private.", { date: made.expiresAt.slice(0, 10) })}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ConnectPanel() {
   const t = useT();
   const origin = useSyncExternalStore(noop, () => window.location.origin, () => "");
@@ -453,6 +497,7 @@ export function ConnectPanel() {
         <code className="mono block break-all border border-line px-3 py-2 text-[12px] text-accent">{origin}/api/orchestrator/mcp</code>
         <div className="label mt-3">{t("Add to Claude Code")}</div>
         <code className="mono block break-all border border-line px-3 py-2 text-[12px]">claude mcp add --transport http fire-lab {url}</code>
+        <SwarmConnect origin={origin} />
       </div>
       <div>
         <div className="label mb-1">{t("Research tools")}</div>
