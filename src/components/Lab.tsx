@@ -17,6 +17,7 @@ import { TESTS, gaps as computeGaps, getInvestigation, label, nearestTests, quer
 import type { FileEntry } from "@/lib/types";
 import { PSI_PER_ATM } from "@/lib/types";
 import { CONTROLS, controls, setTableState, type ActionId, type ControlId } from "@/lib/controls";
+import { startLabScreen } from "@/lib/swarm/page";
 import { useControl, useT } from "@/lib/useControl";
 import type { UiAction } from "@/lib/voiceTools";
 import { AnalyticsView, requestChart } from "./AnalyticsView";
@@ -321,6 +322,31 @@ export function Lab({ files }: { files: Record<string, FileEntry[]> }) {
     },
     [pickEnv, openInvestigation, runBrief],
   );
+
+  // Swarm Protocol: agents and the voice move this screen through the same actions.
+  // NEXT_PUBLIC_SWARM_SCREEN=off turns the screen channel off (it holds one stream per open page).
+  const actRef = useRef(onAction);
+  const viewRef = useRef(view);
+  useEffect(() => {
+    actRef.current = onAction;
+    viewRef.current = view;
+  });
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_SWARM_SCREEN === "off") return;
+    let stop: (() => void) | null = null;
+    let cancelled = false;
+    startLabScreen({
+      act: (a) => actRef.current(a),
+      currentSection: () => viewRef.current,
+      lang: () => (controls.get("ui.lang") === "es" ? "es" : "en"),
+    })
+      .then((fn) => (cancelled ? fn() : (stop = fn)))
+      .catch((e) => console.warn("[swarm] screen", e));
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, []);
 
   // keep the registry's picture of the table current, for read_controls
   useEffect(() => {
