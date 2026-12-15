@@ -10,6 +10,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
+    "@swarmprotocol/core": "file:vendor/swarmprotocol/swarmprotocol-core-0.1.0.tgz",
+    "@swarmprotocol/permissions": "file:vendor/swarmprotocol/swarmprotocol-permissions-0.1.0.tgz",
+    "@swarmprotocol/server": "file:vendor/swarmprotocol/swarmprotocol-server-0.1.0.tgz",
+    "@swarmprotocol/skills": "file:vendor/swarmprotocol/swarmprotocol-skills-0.1.0.tgz",
+    "@swarmprotocol/voice": "file:vendor/swarmprotocol/swarmprotocol-voice-0.1.0.tgz",
+    "@swarmprotocol/web": "file:vendor/swarmprotocol/swarmprotocol-web-0.1.0.tgz",
     "@types/three": "^0.187.0",
     "@vapi-ai/web": "^3.1.1",
     "next": "16.4.6",
@@ -19,6 +25,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@swarmprotocol/build": "file:vendor/swarmprotocol/swarmprotocol-build-0.1.0.tgz",
+    "@swarmprotocol/conformance": "file:vendor/swarmprotocol/swarmprotocol-conformance-0.1.0.tgz",
+    "@swarmprotocol/llm": "file:vendor/swarmprotocol/swarmprotocol-llm-0.1.0.tgz",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
