@@ -136,7 +136,19 @@ const ES = {
 
 /** Connects the page to the Swarm server. Returns a stop function. */
 export async function startLabScreen(s: LabScreen): Promise<() => void> {
-  const { startSwarmPage } = await import("@swarmprotocol/web");
+  const { startSwarmPage, toast } = await import("@swarmprotocol/web");
+  // the person sees what the voice or an agent does on their screen
+  const who = (actor: string) => (s.lang() === "es" ? ES.actorName : { voice: "The voice", agent: "An agent", user: "You" })[actor as "voice" | "agent" | "user"] ?? actor;
+  const ops = Object.fromEntries(
+    Object.entries(labOps(s)).map(([op, fn]) => [
+      op,
+      async (args: Args, actor: string) => {
+        const out = await fn(args, actor);
+        if (actor !== "user" && op !== "state" && !out.error) toast(`${who(actor)} · ${op}${args.control ? ` ${str(args.control)}` : ""}${args.value !== undefined ? ` → ${str(args.value)}` : ""}${args.environment ? ` ${str(args.environment)}` : ""}${args.id ? ` ${str(args.id)}` : ""}`);
+        return out;
+      },
+    ]),
+  );
   const sections = Object.fromEntries(
     SECTIONS.map(({ id, label, description }) => [
       id,
@@ -153,7 +165,7 @@ export async function startLabScreen(s: LabScreen): Promise<() => void> {
   const swarm = startSwarmPage({
     sections,
     currentSection: s.currentSection,
-    ops: labOps(s),
+    ops,
     label: "Kukulcan Fire Lab",
     strings: s.lang() === "es" ? ES : undefined,
     // the lab registers its tools for in-browser agents only where the browser offers WebMCP
