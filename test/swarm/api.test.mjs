@@ -73,3 +73,14 @@ test("the existing MCP servers keep working, public as before", async () => {
     assert.ok((await r.json()).result.tools.length > 0, path);
   }
 });
+
+test("the app skill is public and lists its references", async () => {
+  const m = await (await fetch(`${BASE}/.well-known/swarm-app.json`)).json();
+  assert.equal(m.skill.name, "app-kukulcan-fire-lab");
+  const s = await (await fetch(m.skill.url.replace(/^https?:\/\/[^/]+/, BASE))).json();
+  for (const f of ["references/api.md", "references/mcp.md", "references/ui.md", "references/voice.md"]) assert.ok(s.files.includes(f), f);
+  assert.match(s.content, /Lab rules/);
+  const tok = await token(await visitor());
+  const list = await rpc(tok, "tools/call", { name: "skills_list", arguments: {} });
+  assert.match(list.body.result.content[0].text, /app-kukulcan-fire-lab/);
+});

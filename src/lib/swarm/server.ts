@@ -6,6 +6,7 @@
 import { createSwarmApp, bearer, cookies, readBody, send, sameOrigin } from "@swarmprotocol/server";
 import { defineTool, SwarmError } from "@swarmprotocol/core";
 import { voicePlugin, VoiceMeter } from "@swarmprotocol/voice";
+import { SkillLibrary } from "@swarmprotocol/skills";
 import { ENVIRONMENTS } from "@/lib/environments";
 import type { McpTool } from "@/lib/mcp";
 import { ORCHESTRATOR_TOOLS } from "@/lib/orchestrator";
@@ -13,6 +14,7 @@ import { RESOURCE_TOOLS } from "@/lib/resources";
 import { RESEARCH_INFO, RESEARCH_TOOLS } from "@/lib/tools";
 import { mintToken, readSession, readToken, SESSION_COOKIE } from "./identity";
 import { SCREEN_OPS, SECTIONS } from "./sections";
+import appSkill from "./app-skill.json";
 
 export const APP_NAME = "Kukulcan Fire Lab";
 
@@ -106,6 +108,9 @@ const VOICE_RULES = `This is the Kukulcan Fire Lab: NASA's microgravity combusti
 - Reply in the language the user speaks.`;
 
 function build(): SwarmApp {
+  // the app skill (skills/app-kukulcan-fire-lab), packed by scripts/swarm-skill-bundle.mjs
+  const skills = new SkillLibrary();
+  skills.import(appSkill.bundle);
   const app: SwarmApp = createSwarmApp({
     name: APP_NAME,
     version: "1.0.0",
@@ -116,6 +121,8 @@ function build(): SwarmApp {
     tools: [...RESEARCH_TOOLS, ...RESOURCE_TOOLS, ...ORCHESTRATOR_TOOLS].map(fromMcp).concat(screenTools(() => app)),
     ui: { sections: SECTIONS, ops: [...SCREEN_OPS], remoteUiLevel: "sensitive" },
     voice: { hint: "Ask about a cabin atmosphere, a material or an investigation; the lab moves the table and quotes the records.", language: "en" },
+    skills,
+    appSkill: appSkill.name,
     rateLimit: { max: 240, windowMs: 60_000 },
     plugins: [
       tokensPlugin,

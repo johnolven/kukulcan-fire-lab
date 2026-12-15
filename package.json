@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:swarm": "node --test --test-concurrency=1 'test/swarm/*.test.mjs'"
+    "test:swarm": "node --test --test-concurrency=1 'test/swarm/*.test.mjs'",
+    "swarm:skill-bundle": "node scripts/swarm-skill-bundle.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

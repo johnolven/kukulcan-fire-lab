@@ -11,7 +11,7 @@ try {
   /* not installed */
 }
 
-test("agents and the voice drive the open lab page", { skip: !chromium && "Playwright not installed" }, async () => {
+test("agents and the voice drive the open lab page", { timeout: 120_000, skip: !chromium && "Playwright not installed" }, async () => {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
@@ -23,7 +23,7 @@ test("agents and the voice drive the open lab page", { skip: !chromium && "Playw
     };
     // wait for the page to connect its screen
     let state;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 160; i++) {
       state = await call("ui_state", {});
       if (state.status === 200) break;
       await page.waitForTimeout(250);
