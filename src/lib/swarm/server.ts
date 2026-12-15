@@ -7,6 +7,8 @@ import { createSwarmApp, bearer, cookies, readBody, send, sameOrigin } from "@sw
 import { defineTool, SwarmError } from "@swarmprotocol/core";
 import { voicePlugin, VoiceMeter } from "@swarmprotocol/voice";
 import { SkillLibrary } from "@swarmprotocol/skills";
+import { redisShared, RedisStore } from "@swarmprotocol/redis";
+import Redis from "ioredis";
 import { ENVIRONMENTS } from "@/lib/environments";
 import type { McpTool } from "@/lib/mcp";
 import { ORCHESTRATOR_TOOLS } from "@/lib/orchestrator";
@@ -107,6 +109,26 @@ const VOICE_RULES = `This is the Kukulcan Fire Lab: NASA's microgravity combusti
 - Only state figures that came from a tool. Never say a material or design is safe: say what was tested and what was not. Above the tested oxygen range, call it extrapolation. NASA's repository has no partial-gravity data.
 - Reply in the language the user speaks.`;
 
+/**
+ * Vercel runs several copies of the Swarm function: the page's stream, an agent's call, the page's
+ * answer and the person's click can each land on a different one. With a Redis (REDIS_URL, or the
+ * KV_URL that the Upstash integration sets) they meet there; without it everything stays in this
+ * process, which is fine for `next dev` and a single server.
+ */
+const SHARED_PREFIX = "firelab:swarm:";
+function sharedState() {
+  const url = process.env.REDIS_URL || process.env.KV_URL;
+  if (!url) {
+    if (process.env.VERCEL) console.warn("[swarm] no REDIS_URL: screens and approvals only work when every request hits the same instance");
+    return {};
+  }
+  const opts = { maxRetriesPerRequest: 3, enableAutoPipelining: true };
+  const client = new Redis(url, opts);
+  const subscriber = new Redis(url, { ...opts, enableAutoPipelining: false });
+  for (const c of [client, subscriber]) c.on("error", (e: Error) => console.error("[swarm] redis:", e.message));
+  return { shared: redisShared({ client, subscriber }), store: new RedisStore({ client, prefix: SHARED_PREFIX }), sharedPrefix: SHARED_PREFIX };
+}
+
 function build(): SwarmApp {
   // the app skill (skills/app-kukulcan-fire-lab), packed by scripts/swarm-skill-bundle.mjs
   const skills = new SkillLibrary();
@@ -124,6 +146,7 @@ function build(): SwarmApp {
     skills,
     appSkill: appSkill.name,
     rateLimit: { max: 240, windowMs: 60_000 },
+    ...sharedState(),
     plugins: [
       tokensPlugin,
       voicePlugin({
@@ -132,7 +155,7 @@ function build(): SwarmApp {
         browser: {},
       },
         default: process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY ? "vapi" : "browser",
-        // anonymous visitors: 15 voice minutes each (per server instance)
+        // anonymous visitors: 15 voice minutes each (counted per server instance)
         meter: new VoiceMeter({ creditsPerMinute: 1, budget: () => 15 }),
         extraPrompt: () => VOICE_RULES,
       }),
@@ -142,8 +165,9 @@ function build(): SwarmApp {
 }
 
 /**
- * One app per server process (Next may load this module from several route bundles, and the
- * screens, approvals and audit log must be shared). In `next dev`, restart after editing this file.
+ * One app per server process (Next may load this module from several route bundles). Across
+ * processes the screens, approvals and audit log are shared through Redis (see sharedState).
+ * In `next dev`, restart after editing this file.
  */
 export function swarmApp(): SwarmApp {
   const g = globalThis as { __flSwarmApp?: SwarmApp };
