@@ -8,6 +8,8 @@ import { swarmApp } from "./server";
 
 type Listener = () => void;
 
+const ROUTE_PREFIX = "/swarm/_route/";
+
 interface NodeLikeReq {
   method: string;
   url: string;
@@ -27,6 +29,8 @@ function cookieValue(header: string | null, name: string): string | undefined {
 
 export async function handleSwarm(request: Request): Promise<Response> {
   const url = new URL(request.url);
+  // next.config.ts rewrites /mcp, /api/tools/*, /api/openapi.json and the manifest here
+  if (url.pathname.startsWith(ROUTE_PREFIX)) url.pathname = url.pathname.slice(ROUTE_PREFIX.length - 1);
   const headers: Record<string, string | undefined> = {};
   request.headers.forEach((v, k) => {
     headers[k] = v;
