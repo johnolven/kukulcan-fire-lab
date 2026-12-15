@@ -203,4 +203,10 @@ export const SHELL: Record<string, string> = {
   "SUIT PORTS": "PUERTOS TRAJE",
   COCKPIT: "CABINA DE MANDO",
   DRIVE: "TRACCIÓN",
+  // ---- Panels.tsx: Swarm Protocol ----
+  "Swarm Protocol: let an agent use the lab with you": "Swarm Protocol: que un agente use el laboratorio contigo",
+  "One server for every tool, plus control of this screen. An agent asks here before it moves your screen; you can allow once, always, or deny.": "Un servidor para todas las herramientas, más el control de esta pantalla. Un agente pide permiso aquí antes de mover tu pantalla: puedes permitir una vez, siempre o negar.",
+  "This token may approve permissions (a hub you trust)": "Este token puede aprobar permisos (un hub de confianza)",
+  "Make a token": "Crear un token",
+  "The token acts for this browser only and expires on {date}. Keep it private.": "El token actúa solo por este navegador y vence el {date}. No lo compartas.",
 };

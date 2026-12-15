@@ -43,7 +43,7 @@ test("agents and the voice drive the open lab page", { skip: !chromium && "Playw
     assert.equal(after.body.table.environment, "station");
 
     // an outside agent: the card shows on the page, a click lets it through
-    const tok = (await (await page.request.post(`${BASE}/swarm/tokens`, { headers: H, data: { name: "e2e" } })).json()).token;
+    const tok = (await (await page.request.post(`${BASE}/swarm/tokens`, { headers: { "x-swarm": "1", "content-type": "application/json" }, data: { name: "e2e" } })).json()).token;
     const pending = page.request.post(`${BASE}/api/tools/screen_investigation`, { headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" }, data: { id: "BASS-II" } });
     await page.waitForSelector(".swarm-card", { timeout: 5000 });
     await page.click(".swarm-card button.primary");

@@ -60,6 +60,8 @@ test("tokens are made only from the lab page, and forged ones are refused", asyn
   const tok = await token(v);
   const r = await fetch(`${BASE}/swarm/tokens`, { method: "POST", headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" }, body: "{}" });
   assert.equal(r.status, 403);
+  const byVoice = await fetch(`${BASE}/swarm/tokens`, { method: "POST", headers: { ...v.headers, "swarm-actor": "voice" }, body: "{}" });
+  assert.equal(byVoice.status, 403);
   const forged = tok.slice(0, -4) + "AAAA";
   assert.equal((await tool("lab_overview", {}, { authorization: `Bearer ${forged}` })).status, 401);
 });

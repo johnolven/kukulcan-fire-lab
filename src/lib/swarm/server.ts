@@ -88,6 +88,8 @@ const tokensPlugin = {
     if (req.method !== "POST") return send(res, 405, { error: "POST only", code: "method" }, { allow: "POST" });
     const ctx = await app.authenticate(req);
     if (!ctx || ctx.via !== "session") return send(res, 403, { error: "tokens are made from the lab page itself", code: "session_only" });
+    // a token is a credential: only the person's own click makes one, never the voice or an agent
+    if (ctx.actor !== "user") return send(res, 403, { error: "only the person makes tokens, on the screen", code: "not_by_voice" });
     if (!sameOrigin(req)) return send(res, 403, { error: "cross-site request blocked", code: "csrf" });
     const b = (await readBody(req, 4e3)) as { name?: unknown; approver?: unknown };
     const { token, claims } = mintToken(ctx.userId, { name: typeof b.name === "string" ? b.name : "agent", approver: b.approver === true });
@@ -132,7 +134,10 @@ function build(): SwarmApp {
   return app;
 }
 
-/** One app per server process (Next may load this module from several route bundles). */
+/**
+ * One app per server process (Next may load this module from several route bundles, and the
+ * screens, approvals and audit log must be shared). In `next dev`, restart after editing this file.
+ */
 export function swarmApp(): SwarmApp {
   const g = globalThis as { __flSwarmApp?: SwarmApp };
   if (!g.__flSwarmApp) g.__flSwarmApp = build();
