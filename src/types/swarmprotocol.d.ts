@@ -6,3 +6,4 @@ declare module "@swarmprotocol/voice";
 declare module "@swarmprotocol/voice/browser";
 declare module "@swarmprotocol/web";
 declare module "@swarmprotocol/skills";
+declare module "@swarmprotocol/redis";
