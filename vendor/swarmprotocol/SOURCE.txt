@@ -1,1 +1,1 @@
-Packed from hiveflowai/swarm-protocol 619eb3d (main, 2026-12-14). Rebuild with scripts/vendor-swarm.sh.
+Packed from hiveflowai/swarm-protocol 444ea1f (feat/shared-state, PR #11, 2026-12-14). Rebuild with scripts/vendor-swarm.sh.
